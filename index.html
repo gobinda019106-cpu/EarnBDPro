@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neural Rewards - Unlimited Referral Pro</title>
+    
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Syncopate:wght@400;700&family=Inter:wght@300;500;700&family=Noto+Sans+Bengali:wght@400;700&display=swap" rel="stylesheet">
+    <script src='//libtl.com/sdk.js' data-zone='10589742' data-sdk='show_10589742'></script>
+
+    <style>
+        :root { --primary: #ffd700; --secondary: #ffae00; --bg: #0a0b10; --card-bg: rgba(20, 22, 32, 0.95); --text: #ffffff; --accent: #00ffcc; }
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body { background-color: var(--bg); color: var(--text); font-family: 'Inter', 'Noto Sans Bengali', sans-serif; display: flex; justify-content: center; }
+        .container { width: 100%; max-width: 450px; padding: 20px; display: flex; flex-direction: column; align-items: center; }
+        
+        .profile-card { width: 100%; background: var(--card-bg); padding: 15px; border-radius: 20px; border: 1px solid rgba(255, 215, 0, 0.2); display: flex; align-items: center; gap: 12px; margin-bottom: 15px; }
+        .avatar-box { width: 50px; height: 50px; border-radius: 12px; border: 2px solid var(--primary); overflow: hidden; background: #111; }
+        #user-photo { width: 100%; height: 100%; object-fit: cover; }
+
+        .balance-grid { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 15px; }
+        .balance-box { background: var(--card-bg); padding: 15px; border-radius: 20px; text-align: center; border: 1px solid rgba(255, 255, 255, 0.05); }
+
+        .refer-section { width: 100%; background: rgba(0, 255, 204, 0.05); border: 1px solid var(--accent); border-radius: 20px; padding: 15px; margin-bottom: 15px; }
+        .refer-input-group { display: flex; gap: 8px; margin-top: 10px; }
+        .refer-input { flex: 1; background: #000; border: 1px solid #333; color: #fff; padding: 10px; border-radius: 10px; outline: none; }
+        .refer-btn { background: var(--accent); color: #000; border: none; padding: 0 15px; border-radius: 10px; font-weight: bold; cursor: pointer; }
+
+        .main-btn { width: 100%; padding: 18px; border-radius: 20px; border: none; background: linear-gradient(135deg, var(--primary), var(--secondary)); color: #000; font-family: 'Syncopate'; font-size: 11px; font-weight: 800; cursor: pointer; margin-bottom: 10px; }
+        .nav-menu { width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 15px; }
+        .nav-item { padding: 15px 5px; border-radius: 18px; color: #fff; font-size: 10px; font-family: 'Syncopate'; text-align: center; border: 1px solid rgba(255,255,255,0.1); cursor: pointer; }
+
+        .modal { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background: rgba(0,0,0,0.95); z-index: 100; justify-content: center; align-items: center; backdrop-filter: blur(10px); }
+        .modal-content { width: 90%; background: #161822; border-radius: 25px; padding: 25px; border: 1px solid var(--primary); max-height: 85vh; overflow-y: auto; }
+        input, select { width: 100%; padding: 14px; margin-bottom: 10px; background: #000; border: 1px solid #333; color: #fff; border-radius: 10px; outline: none; }
+        .log-item { background: #000; padding: 12px; border-radius: 15px; margin-bottom: 10px; border-left: 4px solid var(--primary); }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="profile-card">
+            <div class="avatar-box"><img id="user-photo" src="https://via.placeholder.com/100" alt="P"></div>
+            <div class="user-info">
+                <h2 id="user-name">LOADING...</h2>
+                <p style="font-size: 10px; color: var(--accent); font-weight: bold;">MY REF CODE: <span id="my-id-display">.......</span></p>
+            </div>
+        </div>
+
+        <div class="balance-grid">
+            <div class="balance-box"><span>POINTS</span><h3 id="pts">0</h3></div>
+            <div class="balance-box"><span>EARNINGS</span><h3 id="tk" style="color: var(--primary);">৳0.00</h3></div>
+        </div>
+
+        <div id="refer-box" class="refer-section">
+            <p style="font-size: 11px; font-weight: bold; color: var(--accent); text-align: center;">বন্ধুর ৭ সংখ্যার রেফার কোড দিন (১০ পয়েন্ট বোনাস)</p>
+            <div class="refer-input-group">
+                <input type="number" id="ref-input-code" class="refer-input" placeholder="7 Digit Code">
+                <button class="refer-btn" onclick="applyReferral()">APPLY</button>
+            </div>
+        </div>
+
+        <p style="font-size: 12px; margin-bottom: 10px; font-weight: bold;">Total Ads: <span id="ad-count-text" style="color:var(--primary);">0</span></p>
+        
+        <button class="main-btn" onclick="triggerAd()">WATCH ADS (+5 PT)</button>
+        <button class="main-btn" onclick="claimDaily()" style="background: transparent; border: 2px solid var(--primary); color: var(--primary);">CLAIM 12H BONUS</button>
+
+        <div class="nav-menu">
+            <div class="nav-item" style="border-color:var(--accent); color:var(--accent);" onclick="openLeaders()">TOP 10</div>
+            <div class="nav-item" style="border-color:var(--primary); color:var(--primary);" onclick="toggleModal('withdraw-modal')">WITHDRAW</div>
+            <div class="nav-item" onclick="openHistory()">LOGS</div>
+        </div>
+    </div>
+
+    <div id="withdraw-modal" class="modal"><div class="modal-content"><h3 style="text-align:center;">WITHDRAW</h3><p style="font-size:10px; text-align:center; margin-bottom:10px;">১০০ পয়েন্ট = ১ টাকা</p><select id="method"><option value="bKash">bKash</option><option value="Nagad">Nagad</option></select><input type="number" id="wallet-num" placeholder="01XXXXXXXXX"><input type="number" id="amount" placeholder="৳ Amount"><button class="main-btn" onclick="submitWithdraw()">CONFIRM</button><p onclick="toggleModal('withdraw-modal')" style="text-align:center; color:red; margin-top:10px; cursor:pointer;">CLOSE</p></div></div>
+    <div id="history-modal" class="modal"><div class="modal-content"><h3 style="text-align:center; color:var(--primary); margin-bottom:15px;">GLOBAL LOGS</h3><div id="history-list"></div><button onclick="toggleModal('history-modal')" class="main-btn" style="background:#222; color:#fff; margin-top:10px;">CLOSE</button></div></div>
+    <div id="leader-modal" class="modal"><div class="modal-content"><h3 style="text-align:center; margin-bottom:15px;">TOP RANKERS</h3><div id="leader-list"></div><button onclick="toggleModal('leader-modal')" class="main-btn" style="background:#222; color:#fff; margin-top:10px;">CLOSE</button></div></div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getDatabase, ref, set, get, onValue, update, increment } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+        const firebaseConfig = { apiKey: "AIzaSyByNxowGzrp_nzjOZeR3GK3bt8O6b0T9XE", authDomain: "pointearnbd.firebaseapp.com", databaseURL: "https://pointearnbd-default-rtdb.firebaseio.com", projectId: "pointearnbd", storageBucket: "pointearnbd.firebasestorage.app", messagingSenderId: "12998022036", appId: "1:12998022036:web:6d53221de1b37dca24f581" };
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+        window.dbTools = { ref, get, set, update, db, increment };
+
+        const tg = window.Telegram.WebApp;
+        const tgUser = tg.initDataUnsafe?.user || { first_name: "Agent", id: "00000" };
+        const fullName = (tgUser.first_name + " " + (tgUser.last_name || "")).trim();
+        const userRef = ref(db, 'earners/' + tgUser.id);
+
+        onValue(userRef, async (snap) => {
+            if(!snap.exists()){
+                const newId = Math.floor(1000000 + Math.random() * 9000000);
+                await set(userRef, { name: fullName, points: 5, shortId: newId, adsWatched: 0, refApplied: false });
+                alert("স্বাগতম! ৫ পয়েন্ট জয়েনিং বোনাস পেয়েছেন।");
+            } else {
+                const d = snap.val();
+                window.uPoints = d.points;
+                window.uData = d;
+                document.getElementById('user-name').innerText = fullName.toUpperCase();
+                document.getElementById('my-id-display').innerText = d.shortId;
+                document.getElementById('pts').innerText = d.points;
+                document.getElementById('tk').innerText = "৳" + (d.points / 100).toFixed(2);
+                document.getElementById('ad-count-text').innerText = d.adsWatched || 0;
+                if(d.refApplied) document.getElementById('refer-box').style.display = 'none';
+                if(tgUser.photo_url) document.getElementById('user-photo').src = tgUser.photo_url;
+            }
+        });
+
+        // Ad Logic with Unlimited 50-Ad Loop Bonus
+        window.triggerAd = () => {
+            if(typeof show_10589742 === 'function') {
+                show_10589742().then(async () => {
+                    await update(userRef, { points: increment(5), adsWatched: increment(1) });
+                    
+                    const freshSnap = await get(userRef);
+                    const fresh = freshSnap.val();
+                    
+                    // চেক: প্রতি ৫০, ১০০, ১৫০ অ্যাড পূর্ণ হলে
+                    if(fresh.adsWatched % 50 === 0 && fresh.adsWatched !== 0) {
+                        await update(userRef, { points: increment(5) }); // ইউজার নিজে পাবে ৫
+                        if(fresh.referredBy) {
+                            await update(ref(db, 'earners/' + fresh.referredBy), { points: increment(5) }); // লিডার পাবে ৫
+                        }
+                        alert("অভিনন্দন! ৫০টি অ্যাড সম্পন্ন হওয়ায় দুজনেই ৫ পয়েন্ট স্পেশাল বোনাস পেয়েছেন।");
+                    }
+                });
+            }
+        };
+
+        window.applyReferral = async () => {
+            const inputCode = parseInt(document.getElementById('ref-input-code').value);
+            if(!inputCode || inputCode == window.uData.shortId) return alert("সঠিক কোড দিন!");
+            
+            const allSnap = await get(ref(db, 'earners'));
+            let refKey = null;
+            if (allSnap.exists()) {
+                Object.entries(allSnap.val()).forEach(([key, val]) => {
+                    if(val.shortId === inputCode) refKey = key;
+                });
+            }
+
+            if(refKey){
+                await update(userRef, { points: increment(10), refApplied: true, referredBy: refKey });
+                await update(ref(db, 'earners/' + refKey), { points: increment(10) });
+                alert("রেফার সফল! দুজনেই ১০ পয়েন্ট পেয়েছেন।");
+            } else { alert("কোডটি ভুল!"); }
+        };
+
+        window.submitWithdraw = async () => {
+            const amt = parseFloat(document.getElementById('amount').value);
+            const num = document.getElementById('wallet-num').value;
+            if(!amt || amt < 1 || num.length < 11) return alert("তথ্য সঠিক দিন!");
+            if(window.uPoints < (amt * 100)) return alert("পয়েন্ট কম!");
+            await set(ref(db, 'withdrawals/' + Date.now()), { name: fullName, num: num, amt: amt, method: document.getElementById('method').value, status: "Pending", time: new Date().toLocaleString() });
+            await update(userRef, { points: increment(-(amt * 100)) });
+            alert("সফল হয়েছে!"); toggleModal('withdraw-modal');
+        };
+
+        window.claimDaily = async () => {
+            const last = window.uData.lastBonusTime || 0;
+            if(Date.now() - last < 43200000) return alert("১২ ঘণ্টা হয়নি।");
+            await update(userRef, { points: increment(10), lastBonusTime: Date.now() });
+            alert("১০ পয়েন্ট বোনাস যোগ হয়েছে!");
+        };
+    </script>
+
+    <script>
+        function toggleModal(id) { document.getElementById(id).style.display = (document.getElementById(id).style.display === 'flex') ? 'none' : 'flex'; }
+        async function openLeaders() {
+            toggleModal('leader-modal');
+            const snap = await window.dbTools.get(window.dbTools.ref(window.dbTools.db, 'earners'));
+            const data = Object.values(snap.val() || {}).sort((a,b) => b.points - a.points).slice(0, 10);
+            document.getElementById('leader-list').innerHTML = data.map((u, i) => `<div style="padding:10px; border-bottom:1px solid #222;">#${i+1} ${u.name} - ${u.points} PT</div>`).join('');
+        }
+        async function openHistory() {
+            toggleModal('history-modal');
+            const snap = await window.dbTools.get(window.dbTools.ref(window.dbTools.db, 'withdrawals'));
+            const logs = snap.exists() ? Object.values(snap.val()).reverse() : [];
+            document.getElementById('history-list').innerHTML = logs.map(w => `<div class="log-item"><div style="display:flex; justify-content:space-between; font-size:10px; color:gold;"><b>${w.name}</b> <span>${w.status}</span></div><div style="font-size:12px; margin-top:5px;">${w.method}: ${w.num} | <b>৳${w.amt}</b></div></div>`).join('');
+        }
+    </script>
+</body>
+</html>
